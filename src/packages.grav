@@ -4,10 +4,10 @@
 // added to `migrate`, and it is registered and booted like a service provider.
 // Its commands are found with every other ConsoleCommand.
 import "std"
-import "apogee-config"
-import "apogee-package"
-import "grav-orbit"
-import "grav-db"
+import { Config } from "apogee-config"
+import { ApogeePackage, PackageContext, Packages } from "apogee-package"
+import { Migration } from "grav-orbit"
+import { Pool } from "grav-db"
 import "orbit.grav"
 import "application.grav"
 use orbit.*

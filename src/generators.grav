@@ -6,8 +6,8 @@
 //   ./app make:model Post -m -c --policy
 //   ./app make:job SendWelcome --unique
 import "std"
-import "apogee-support"
-import "apogee-console"
+import { Moment, Text } from "apogee-support"
+import { ClosureCommand, ConsoleKernel } from "apogee-console"
 import "application.grav"
 
 namespace apogee {

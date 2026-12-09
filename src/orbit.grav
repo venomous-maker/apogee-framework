@@ -2,10 +2,10 @@
 // rules count rows through it, auth finds users through a model class, and
 // queued jobs carry models by id (fetched fresh on the worker).
 import "std"
-import "grav-orbit"
-import "apogee-auth"
-import "apogee-validation"
-import "apogee-queue"
+import { Connection, DB, Model, Pool, Query, TableMap, TableQuery } from "grav-orbit"
+import { Authenticatable, Middleware, Passwords, Request, Response, UserProvider } from "apogee-auth"
+import { PresenceVerifier, Validator } from "apogee-validation"
+import { JobCodec } from "apogee-queue"
 import "application.grav"
 
 namespace apogee {

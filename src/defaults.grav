@@ -2,7 +2,7 @@
 // setting from the environment (.env) when set, else a sensible default.
 // config/*.json overrides any of them.
 import "std"
-import "apogee-config"
+import { Config, Env } from "apogee-config"
 import "application.grav"
 
 namespace apogee {
