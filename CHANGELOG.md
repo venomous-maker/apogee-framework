@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.4.4 (2026-12-09)
+
 - apogee-routing 0.3.2: `@Mounted` controllers, mounted inside a route group
   with `router.mount::<C>()` (the boot-time `discover()` skips them).
 
