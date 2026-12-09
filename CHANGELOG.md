@@ -6,6 +6,9 @@ compiler versions it builds with.
 
 ## Unreleased
 
+- apogee-routing 0.3.2: `@Mounted` controllers, mounted inside a route group
+  with `router.mount::<C>()` (the boot-time `discover()` skips them).
+
 ## 0.4.3 (2026-12-09)
 
 - Needs grav 1.15.0 or later: with 1.14, the standard library's `Pool` and
