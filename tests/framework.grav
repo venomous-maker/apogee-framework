@@ -321,3 +321,23 @@ test "packages connect themselves" {
     assertEq(app.call("widgets:count"), 0)
     assert(Str.contains(app.output(), "widgets: 7"))
 }
+
+test "settings that need Redis say so at start; commands run with the database down" {
+    // (one app a process, normally: the settings of the apps before stay otherwise)
+    Env.reset(); Config.reset()
+    let bad = makeApp("CACHE_STORE=redis\n")
+    let said = ""
+    try { bad.boot() } catch (e: Exception) { said = e.message() }
+    assertEq(Str.contains(said, "CACHE_STORE=redis needs REDIS_URL"), true)
+    Env.reset(); Config.reset()
+    let worse = makeApp("SESSION_DRIVER=redis\nREDIS_URL=localhost:6379\n")
+    said = ""
+    try { worse.boot() } catch (e: Exception) { said = e.message() }
+    assertEq(Str.contains(said, "SESSION_DRIVER=redis needs a REDIS_URL that is a Redis URL"), true)
+    // a database nobody can reach: commands that read no rows still run
+    Env.reset(); Config.reset()
+    let down = makeApp("DB_CONNECTION=mysql\nDB_URL=mysql://nobody@127.0.0.1:1/none\n")
+    assertEq(down.call("key:generate --show"), 0)
+    assertEq(Str.contains(down.output(), "base64:"), true)
+    assertEq(DB.isOpen(), false)
+}

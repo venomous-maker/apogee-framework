@@ -6,6 +6,14 @@ compiler versions it builds with.
 
 ## Unreleased
 
+- A setting that needs Redis (`CACHE_STORE`, `SESSION_DRIVER` or
+  `QUEUE_CONNECTION` set to `redis`) without a `REDIS_URL`, or with one that is
+  not a Redis URL, stops the app at start with a message naming both, instead
+  of "not a Redis URL: " at the first request that touched the cache.
+- The database connects at its first query, not at start: commands that read
+  no rows (`key:generate`, `make:*`, `route:list`) run with the database down
+  or not yet created. Needs grav-orbit 0.3.3 (`DB.connectLazily`).
+
 ## 0.4.4 (2026-12-09)
 
 - apogee-routing 0.3.2: `@Mounted` controllers, mounted inside a route group

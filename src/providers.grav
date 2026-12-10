@@ -92,6 +92,42 @@ namespace apogee {
         }
     }
 
+    // The Redis settings the other settings rely on: CACHE_STORE, SESSION_DRIVER or
+    // QUEUE_CONNECTION set to redis needs REDIS_URL, and check() says so at start.
+    class RedisSettings {
+        // The settings that use Redis ("CACHE_STORE=redis", ...).
+        static fn users() -> Array<string> {
+            let out = new Array<string>();
+            if (Config.getString("cache.default", "memory") == "redis") { out.push("CACHE_STORE=redis"); }
+            if (Config.getString("session.driver", "file") == "redis") { out.push("SESSION_DRIVER=redis"); }
+            if (Config.getString("queue.default", "sync") == "redis") { out.push("QUEUE_CONNECTION=redis"); }
+            return out;
+        }
+        // Throws, naming the variables, when a setting needs Redis and REDIS_URL is unset or not a Redis URL.
+        static fn check() {
+            let users = RedisSettings.users();
+            if (!users.isEmpty()) { RedisSettings.url(Str.join(users, " and ")); }
+            else if (Config.getString("redis.url") != "") { RedisSettings.valid(Config.getString("redis.url"), "REDIS_URL"); }
+        }
+        // REDIS_URL, for `user` (the setting that needs it).
+        static fn url(user: string) -> string {
+            let u = Config.getString("redis.url");
+            if (u == "") { throw new StateError(user + " needs REDIS_URL (redis://[:password@]host:6379/0), and it is not set"); }
+            RedisSettings.valid(u, user + " needs a REDIS_URL that");
+            return u;
+        }
+        private static fn valid(u: string, who: string) {
+            if (!Str.startsWith(u, "redis://") && !Str.startsWith(u, "rediss://")) {
+                throw new StateError(who + " is a Redis URL (redis://[:password@]host:6379/0); it is '" + RedisSettings.redact(u) + "'");
+            }
+        }
+        // (without a password: the message goes to logs)
+        private static fn redact(u: string) -> string {
+            let at = Str.indexOf(u, "@");
+            return at < 0 ? u : "…" + u[at..];
+        }
+    }
+
     // cache.default: memory, file, redis or database.
     class CacheServiceProvider extends ServiceProvider {
         constructor() {}
@@ -103,9 +139,11 @@ namespace apogee {
                 return repo;
             });
         }
+        // (checked at start: a wrong setting stops the app then, naming it, not at the first request)
+        fn boot() { RedisSettings.check(); }
         static fn store(app: Application, name: string) -> CacheStore {
             if (name == "file") { return new FileCacheStore(Config.getString("cache.stores.file.path")); }
-            if (name == "redis") { return new RedisCacheStore(RedisConnection.open(Config.getString("redis.url")), Config.getString("cache.prefix", "apogee:cache:")); }
+            if (name == "redis") { return new RedisCacheStore(RedisConnection.open(RedisSettings.url("CACHE_STORE=redis")), Config.getString("cache.prefix", "apogee:cache:")); }
             if (name == "database") { return new OrbitCacheStore(); }
             return new MemoryCacheStore();
         }
@@ -128,9 +166,11 @@ namespace apogee {
             OrbitBridge.install();
         }
         // (each app opens its own default connection: one left from another app may point at another database)
+        // (connected at the first query: a console command that reads no rows, such as
+        // key:generate, runs with the database down or not yet set up)
         fn boot() {
             let name = Config.getString("database.default", "sqlite");
-            DB.connect(DatabaseServiceProvider.open(name));
+            DB.connectLazily(fn() -> Connection { return DatabaseServiceProvider.open(name); });
             // (the main thread uses the shared one; every other thread opens its own)
             ThreadConnections.reset();
             ThreadConnections.bound.add(Thread.currentId());
@@ -262,7 +302,7 @@ namespace apogee {
                 let driver = Config.getString("session.driver", "file");
                 let store: SessionStore = null;
                 if (driver == "memory" || driver == "array") { store = new MemorySessionStore(); }
-                else if (driver == "redis") { store = new RedisSessionStore(RedisConnection.open(Config.getString("redis.url")), "apogee:session:"); }
+                else if (driver == "redis") { store = new RedisSessionStore(RedisConnection.open(RedisSettings.url("SESSION_DRIVER=redis")), "apogee:session:"); }
                 else { store = new FileSessionStore(Config.getString("session.path")); }
                 let m = new SessionManager(store, app.key == "" ? "apogee-insecure-key" : app.key);
                 m.lifetimeMinutes = Config.getInt("session.lifetime", 120) as int;
