@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.4.5 (2026-12-10)
+
 - A setting that needs Redis (`CACHE_STORE`, `SESSION_DRIVER` or
   `QUEUE_CONNECTION` set to `redis`) without a `REDIS_URL`, or with one that is
   not a Redis URL, stops the app at start with a message naming both, instead
