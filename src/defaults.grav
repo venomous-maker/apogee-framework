@@ -25,6 +25,11 @@ namespace apogee {
             put("http.host", Env.get("HTTP_HOST", "*"));
             put("http.port", Env.getInt("HTTP_PORT", 8000));
             put("http.trusted_proxies", Env.get("TRUSTED_PROXIES", ""));
+            // tracing (the OpenTelemetry variables)
+            put("tracing.exporter", Env.get("OTEL_TRACES_EXPORTER", "none"));
+            put("tracing.service", Env.get("OTEL_SERVICE_NAME", Config.getString("app.name", "Apogee")));
+            put("tracing.endpoint", Env.get("OTEL_EXPORTER_OTLP_ENDPOINT", ""));
+            put("tracing.sample_ratio", Env.getFloat("OTEL_TRACES_SAMPLER_ARG", 1.0));
             // logging
             put("logging.default", Env.get("LOG_CHANNEL", "stack"));
             put("logging.level", Env.get("LOG_LEVEL", "debug"));

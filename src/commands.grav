@@ -222,7 +222,9 @@ namespace apogee {
         // The kernel's server, tuned by config/http.json: workers (event-loop
         // threads; 0 = one per CPU), max_connections (0 = as many as the
         // descriptor limit allows), idle_timeout_ms, header_timeout_ms,
-        // max_body_bytes, max_requests_per_connection, compress.
+        // max_body_bytes, max_requests_per_connection, compress, encodings (the
+        // codings to compress with, best first), request_timeout_ms (where
+        // req.context() ends); traced when tracing.exporter is set.
         static fn server(kernel: HttpKernel) -> HttpServer {
             let s = kernel.server();
             s.workers = Config.getInt("http.workers", 0) as int;
@@ -232,6 +234,11 @@ namespace apogee {
             s.maxBodyBytes = Config.getInt("http.max_body_bytes", s.maxBodyBytes as long) as int;
             s.maxRequestsPerConnection = Config.getInt("http.max_requests_per_connection", 0) as int;
             if (Config.getBool("http.compress", false)) { s.compress(true); }
+            let encodings = Config.getList("http.encodings");
+            if (!encodings.isEmpty()) { s.encodings = encodings; }
+            s.requestTimeoutMs = Config.getInt("http.request_timeout_ms", s.requestTimeoutMs as long) as int;
+            let tr = Tracer.global();
+            if (tr.isEnabled()) { s.trace(tr); }
             return s;
         }
     }

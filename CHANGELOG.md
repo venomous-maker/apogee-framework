@@ -6,6 +6,25 @@ compiler versions it builds with.
 
 ## Unreleased
 
+### Requirements
+
+- Needs grav 1.17.0 or later. Uses grav-redis 0.3.0, grav-db 0.3.0,
+  apogee-http 0.4.0, apogee-http-client 0.3.0, apogee-queue 0.4.0 and
+  apogee-telescope 0.3.0 (deadlines through `Context`, and tracing).
+
+### Tracing
+
+- `tracing.*`, from the OpenTelemetry variables (`OTEL_TRACES_EXPORTER`,
+  `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME`, `OTEL_TRACES_SAMPLER_ARG`):
+  exporter `otlp`, `telescope` (Telescope's Spans tab) or both. The server, queue
+  workers and commands trace requests, queries, Redis and HTTP calls and jobs.
+  Off by default.
+
+### Serving
+
+- `http.request_timeout_ms` (where `req.context()` ends) and `http.encodings`
+  (the codings `compress` uses, best first: zstd, br, gzip by default).
+
 ## 0.4.5 (2026-12-10)
 
 - A setting that needs Redis (`CACHE_STORE`, `SESSION_DRIVER` or

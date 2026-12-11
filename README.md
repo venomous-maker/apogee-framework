@@ -179,9 +179,17 @@ descriptor limit to the hard one. An idle connection costs about 1 KB, so
     "header_timeout_ms": 20000,
     "max_body_bytes": 10485760,
     "max_requests_per_connection": 0,
-    "compress": false
+    "compress": false,
+    "encodings": ["zstd", "br", "gzip"],
+    "request_timeout_ms": 0
 }
 ```
+
+`compress` turns response compression on, using the first of `encodings` the
+client accepts. `request_timeout_ms` is when a request's `req.context()` ends
+(0: never). Hand that context to database, Redis and HTTP calls
+(`pool.with(req.context(), ...)`, `Fetch.withContext(req.context())`) and they
+stop when the request runs out of time.
 
 `workers` is the number of event-loop threads (0: one per CPU). Raise it when
 handlers wait on slow services, since a handler runs on its connection's loop.
@@ -191,6 +199,24 @@ queue (`net.core.somaxconn`, often 4096) may also want raising.
 
 Build the server with `grav build --release` for production. It drops the
 stack-trace bookkeeping and serves about a third more requests a second.
+
+## Tracing
+
+Set the standard OpenTelemetry variables in `.env` (or `tracing.*` in
+`config/tracing.json`) and requests, database queries, Redis commands, outgoing
+HTTP calls and queued jobs become spans of one trace, in `serve`, `queue:work`
+and every command:
+
+```sh
+OTEL_TRACES_EXPORTER=otlp          # none (default), otlp, telescope, or telescope,otlp
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+OTEL_SERVICE_NAME=shop-api         # else APP_NAME
+OTEL_TRACES_SAMPLER_ARG=0.1        # keep a tenth of the traces
+```
+
+`telescope` records spans on Telescope's Spans tab, with no collector to run.
+A job carries the trace it was dispatched in, so a request and the jobs it
+queued are one trace. With no exporter nothing is traced, and nothing costs more.
 
 ## Migrating from several servers
 

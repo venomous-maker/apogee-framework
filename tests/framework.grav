@@ -341,3 +341,31 @@ test "settings that need Redis say so at start; commands run with the database d
     assertEq(Str.contains(down.output(), "base64:"), true)
     assertEq(DB.isOpen(), false)
 }
+
+test "tracing from the OpenTelemetry variables; the server's timeout, codings and tracer from config" {
+    // (earlier apps' settings stay in Config otherwise, and their .env values in Env)
+    Config.reset()
+    makeApp().boot()
+    assert(!Tracer.global().isEnabled(), "no exporter by default: nothing is set up")
+    Config.reset()
+    let app = makeApp("OTEL_TRACES_EXPORTER=telescope\nOTEL_SERVICE_NAME=shop-api\nOTEL_TRACES_SAMPLER_ARG=0.5\n")
+    app.boot()
+    let tr = Tracer.global()
+    assert(tr.isEnabled(), "an exporter is set")
+    assertEq(tr.service, "shop-api")
+    Config.set("http.request_timeout_ms", 2500)
+    Config.set("http.encodings", ["gzip"])
+    let s = ServeCommand.server(app.http())
+    assertEq("${s.requestTimeoutMs} ${Str.join(s.encodings, ",")}", "2500 gzip")
+    let kinds = new Array<string>()
+    for (names in ["none", "", "otlp", "telescope", "telescope, OTLP"]) {
+        let e = TracingServiceProvider.exporter(names, "http://127.0.0.1:4318")
+        kinds.push(e == null ? "-" : ClassInfo.of(e).name)
+    }
+    assertEq(Str.join(kinds, " "), "- - std.net.OtlpExporter apogee.TelescopeSpanExporter apogee.TelescopeSpanExporter")
+    let bad = ""
+    try { TracingServiceProvider.exporter("zipkin", "") } catch (e: ConfigError) { bad = e.message() }
+    assertEq(bad, "tracing.exporter: unknown exporter 'zipkin' (none, otlp, telescope)")
+    tr.setExporter(null)
+    tr.service = "unknown_service"
+}

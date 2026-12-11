@@ -3,7 +3,9 @@
 // first use), and the modules wired to each other.
 import "std"
 import { Container } from "apogee-container"
-import { Config } from "apogee-config"
+import "std/net"
+import { Config, ConfigError } from "apogee-config"
+import { TelescopeSpanExporter } from "apogee-telescope"
 import { Events } from "apogee-events"
 import { CookieJar, HttpException, Middleware, Request, Response } from "apogee-http"
 import { HttpKernel, RateLimiter, Router, ThrottleRequests } from "apogee-routing"
@@ -30,9 +32,39 @@ namespace apogee {
 
     class FrameworkProviders {
         static fn all() -> Array<ServiceProvider> {
-            return [new LogServiceProvider() as ServiceProvider, new EventServiceProvider(), new CacheServiceProvider(), new DatabaseServiceProvider(),
+            return [new LogServiceProvider() as ServiceProvider, new TracingServiceProvider(), new EventServiceProvider(), new CacheServiceProvider(), new DatabaseServiceProvider(),
                     new QueueServiceProvider(), new ViewServiceProvider(), new MailServiceProvider(), new SessionServiceProvider(),
                     new AuthServiceProvider(), new RoutingServiceProvider(), new ScheduleServiceProvider(), new ConsoleServiceProvider()];
+        }
+    }
+
+    // Tracing from tracing.*: `exporter` is "none" (the default), "otlp", "telescope"
+    // (spans on Telescope's Spans tab), or both ("telescope,otlp"); `endpoint` the
+    // OTLP collector (else OTEL_EXPORTER_OTLP_ENDPOINT, else localhost:4318);
+    // `service` the service name (app.name); `sample_ratio` the share of traces
+    // kept. With an exporter, requests, queries, Redis and HTTP calls and queued
+    // jobs are spans, in serve, queue:work and every command.
+    class TracingServiceProvider extends ServiceProvider {
+        constructor() {}
+        fn register() {
+            let e = TracingServiceProvider.exporter(Config.getString("tracing.exporter", "none"), Config.getString("tracing.endpoint", ""));
+            if (e == null) { return; }
+            let tr = Tracer.global();
+            tr.service = Config.getString("tracing.service", "Apogee");
+            tr.setSampleRatio(Config.getFloat("tracing.sample_ratio", 1.0));
+            tr.setExporter(e);
+        }
+        // The exporter a tracing.exporter value names (null: none).
+        static fn exporter(names: string, endpoint: string) -> SpanExporter {
+            let otlp: SpanExporter = null;
+            let telescope = false;
+            for (n in Str.split(names, ",")) {
+                let name = Str.lower(Str.trim(n));
+                if (name == "otlp") { otlp = endpoint != "" ? new OtlpExporter(endpoint) : OtlpExporter.fromEnvironment(); }
+                else if (name == "telescope") { telescope = true; }
+                else if (name != "none" && name != "") { throw new ConfigError("tracing.exporter: unknown exporter '" + name + "' (none, otlp, telescope)"); }
+            }
+            return telescope ? new TelescopeSpanExporter(otlp) as SpanExporter : otlp;
         }
     }
 
