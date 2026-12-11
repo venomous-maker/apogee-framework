@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-11)
+
 ### Requirements
 
 - Needs grav 1.17.0 or later. Uses grav-redis 0.3.0, grav-db 0.3.0,
