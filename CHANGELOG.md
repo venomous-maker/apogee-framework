@@ -8,6 +8,10 @@ compiler versions it builds with.
 
 - Controller actions can take a `RequestData`: the request as a typed, validated
   object (apogee-validation 0.3.0), and `FormRequest.into::<T>()` gives one.
+- Route model binding with no code on the model: grav-orbit 0.3.5 gives every
+  `Model` Laravel's `routeKeyName()` and `resolveRouteBinding` family, and
+  apogee-routing 0.3.3 calls them, adds `.withTrashed()` on routes and fills
+  `{post:slug}` with the slug in URLs.
 - Dependencies moved to their new releases: apogee-validation 0.3.0, apogee-session 0.2.5, apogee-auth 0.2.5, apogee-package 0.1.4, apogee-crypt 0.2.4, apogee-pennant 0.2.4, apogee-storage 0.2.4, apogee-queue-dashboard 0.3.4, apogee-pulse 0.2.4, apogee-sockets 0.2.4, apogee-socialite 0.2.4, apogee-lang 0.2.4, apogee-telescope 0.3.1, apogee-scout 0.2.4, apogee-broadcast 0.2.4, apogee-notifications 0.1.1.
 
 ## 0.6.0 (2026-12-15)
