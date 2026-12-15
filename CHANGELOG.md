@@ -6,6 +6,10 @@ compiler versions it builds with.
 
 ## Unreleased
 
+- apogee-routing 0.3.4: `throttle:` counts each route on its own (unnamed routes
+  of the API group shared one allowance), and signed-in users apart from others
+  behind the same IP.
+
 ## 0.7.1 (2026-12-15)
 
 - Dependencies moved to their new releases: apogee-http-client 0.3.1, apogee-socialite 0.2.5, apogee-scout 0.2.5. A POST that timed out over a reused
