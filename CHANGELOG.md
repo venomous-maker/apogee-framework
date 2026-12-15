@@ -6,6 +6,11 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.7.1 (2026-12-15)
+
+- Dependencies moved to their new releases: apogee-http-client 0.3.1, apogee-socialite 0.2.5, apogee-scout 0.2.5. A POST that timed out over a reused
+  connection could be sent twice; it no longer can.
+
 ## 0.7.0 (2026-12-15)
 
 - Controller actions can take a `RequestData`: the request as a typed, validated
