@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.7.0 (2026-12-15)
+
 - Controller actions can take a `RequestData`: the request as a typed, validated
   object (apogee-validation 0.3.0), and `FormRequest.into::<T>()` gives one.
 - Route model binding with no code on the model: grav-orbit 0.3.5 gives every
