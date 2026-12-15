@@ -4,7 +4,7 @@ apogee-container = { source = "github.com/venomous-maker/apogee-container", vers
 apogee-config = { source = "github.com/venomous-maker/apogee-config", version = "v0.2.1", commit = "cec53725ee7352547b354ed5bfd6338faa963899" }
 apogee-events = { source = "github.com/venomous-maker/apogee-events", version = "v0.2.1", commit = "735018b14dab9d3eab0e5d0c9f9c9e085ed2d632" }
 apogee-http = { source = "github.com/venomous-maker/apogee-http", version = "v0.4.0", commit = "7f6a6350b8c1ca5ac4506bf8bde84d6b6875a305" }
-apogee-routing = { source = "github.com/venomous-maker/apogee-routing", version = "v0.3.3", commit = "cd29e6ae019e1bfdf6c72b7ce16422892cc6f2ee" }
+apogee-routing = { source = "github.com/venomous-maker/apogee-routing", version = "v0.3.4", commit = "f2936bfba4fdeb04cc5febae9c5678fb3e273efc" }
 apogee-validation = { source = "github.com/venomous-maker/apogee-validation", version = "v0.3.0", commit = "b03242fe2fe12d6b2af207ed09f3fe014767df1c" }
 apogee-session = { source = "github.com/venomous-maker/apogee-session", version = "v0.2.5", commit = "956c041eecd90398df580bf80f5899652a444579" }
 apogee-view = { source = "github.com/venomous-maker/apogee-view", version = "v0.2.2", commit = "cd9538363b63f97c5548ad32e1cd5ccc302ee9d2" }
