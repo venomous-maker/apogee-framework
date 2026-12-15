@@ -6,6 +6,20 @@ compiler versions it builds with.
 
 ## Unreleased
 
+### Breaking changes
+
+- Notifications live in apogee-notifications, which the framework imports, so
+  an app's code is unchanged. A package that imported `Notification` or
+  `NotificationSender` from apogee-mail imports apogee-notifications instead.
+
+### Requirements
+
+- Needs grav 1.18.1 or later. Uses apogee-mail 0.4.0, apogee-notifications
+  0.1.0, grav-cache 0.2.6 (the memory cache no longer grows with every key it
+  ever held) and grav-orbit 0.3.4 (`rememberTotals`, NULLs in text columns).
+
+### Notifications
+
 - Notifications come from apogee-notifications (imported with the framework),
   wired by a new `NotificationServiceProvider`: the sender has the mail manager
   (a `MailMessage` can pick its mailer), the queue, events and the log, and is
