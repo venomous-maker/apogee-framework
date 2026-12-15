@@ -16,7 +16,8 @@ import { AuthManager, Authenticate, Authorize, BasicGuard, Gate, Passwords, Redi
 import { CacheBatchRepository, DatabaseFailedJobStore, DatabaseQueueDriver, FileFailedJobStore, MemoryQueueDriver, QueueManager, RedisQueueDriver, Worker } from "apogee-queue"
 import { ConsoleKernel } from "apogee-console"
 import { Schedule, registerScheduleCommands } from "apogee-scheduler"
-import { Address, ArrayTransport, LogTransport, MailManager, MailTransport, Mailer, NotificationSender, SendmailTransport, SmtpTransport } from "apogee-mail"
+import { Address, ArrayTransport, LogTransport, MailManager, MailTransport, Mailer, SendmailTransport, SmtpTransport } from "apogee-mail"
+import { CacheNotificationStore, DatabaseNotificationStore, MemoryNotificationStore, NotificationSender, NotificationStore, Notifications } from "apogee-notifications"
 import { Cache, CacheRepository, CacheStore, FileCacheStore, MemoryCacheStore, OrbitCacheStore, RedisCacheStore } from "grav-cache"
 import { RedisConnection } from "grav-redis"
 import { DB, Migrator } from "grav-orbit"
@@ -33,7 +34,7 @@ namespace apogee {
     class FrameworkProviders {
         static fn all() -> Array<ServiceProvider> {
             return [new LogServiceProvider() as ServiceProvider, new TracingServiceProvider(), new EventServiceProvider(), new CacheServiceProvider(), new DatabaseServiceProvider(),
-                    new QueueServiceProvider(), new ViewServiceProvider(), new MailServiceProvider(), new SessionServiceProvider(),
+                    new QueueServiceProvider(), new ViewServiceProvider(), new MailServiceProvider(), new NotificationServiceProvider(), new SessionServiceProvider(),
                     new AuthServiceProvider(), new RoutingServiceProvider(), new ScheduleServiceProvider(), new ConsoleServiceProvider()];
         }
     }
@@ -313,15 +314,45 @@ namespace apogee {
                 return manager;
             });
             app.container.singleton::<Mailer>(fn(c: Container) -> Mailer { return c.make::<MailManager>().mailer(); });
+        }
+    }
+
+    // notifications.store: memory (this process), cache (the app's cache store:
+    // Redis shares it between workers) or database (the notifications table:
+    // CreateNotificationsTable). notifications.limit caps each user's list in
+    // memory and cache; notifications.cache_ttl expires cached ones (seconds, 0: never).
+    class NotificationServiceProvider extends ServiceProvider {
+        constructor() {}
+        fn register() {
+            let app = self.app;
             app.container.singleton::<NotificationSender>(fn(c: Container) -> NotificationSender {
                 let n = new NotificationSender();
+                n.mailers = c.make::<MailManager>();
                 n.mailer = c.make::<Mailer>();
                 n.queueManager = c.make::<QueueManager>();
                 n.events = c.make::<Events>();
                 let log = c.make::<LogChannel>();
                 n.log = fn(line: string) { log.info(line); };
+                n.store = NotificationServiceProvider.store(c);
+                Notifications.use(n);
                 return n;
             });
+        }
+        fn boot() {
+            // (so user.notify(x) and Notifications.send(...) work without asking the container first)
+            self.app.container.make::<NotificationSender>();
+        }
+        static fn store(c: Container) -> NotificationStore {
+            let kind = Config.getString("notifications.store", "memory");
+            let limit = Config.getInt("notifications.limit", 200) as int;
+            if (kind == "database") { return new DatabaseNotificationStore(c.make::<Pool>(), Config.getString("notifications.table", "notifications")); }
+            if (kind == "cache") {
+                let s = new CacheNotificationStore(c.make::<CacheRepository>().store, Config.getString("cache.prefix", "apogee:cache:") + "notifications:", Config.getInt("notifications.cache_ttl", 0));
+                s.limit = limit;
+                return s;
+            }
+            if (kind != "memory") { throw new StateError("notifications.store is memory, cache or database, not '" + kind + "'"); }
+            return new MemoryNotificationStore(limit);
         }
     }
 

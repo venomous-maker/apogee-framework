@@ -108,7 +108,8 @@ singleton made on first use:
 | Database | the default connection, a pool, the migrator; Orbit models carried by id in queued jobs; validation's `unique`/`exists` through Orbit |
 | Queue | `sync`, `memory`, `database` or `redis`; failed jobs in a file or table; batches in the cache |
 | Views | the template paths, the shared `appName` and `appUrl`, and `route()` |
-| Mail | `log`, `smtp`, `array` and `sendmail` mailers; notifications |
+| Mail | `log`, `smtp`, `array` and `sendmail` mailers |
+| Notifications | the sender (apogee-notifications) over mail, database, broadcast and log; `notifications.store` is `memory`, `cache` or `database` (`NOTIFICATIONS_STORE`), capped at `notifications.limit` per user; `user.notify(x)` and `Notifications` work everywhere |
 | Session | `file`, `memory` or `redis` |
 | Auth | a gate with discovered policies; `web` (session), `api` (token) and `basic` guards over `auth.model` |
 | Routing | the router and HTTP kernel (see below) |

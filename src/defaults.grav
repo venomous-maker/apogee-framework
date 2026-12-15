@@ -75,6 +75,10 @@ namespace apogee {
             put("mail.smtp.url", Env.get("MAIL_URL", "smtp://127.0.0.1:1025?security=none"));
             put("mail.log.path", p("storage/logs/mail.log"));
             put("mail.always_to", Env.get("MAIL_ALWAYS_TO", ""));
+            put("notifications.store", Env.get("NOTIFICATIONS_STORE", "memory"));
+            put("notifications.table", "notifications");
+            put("notifications.limit", Integer.parseOr(Env.get("NOTIFICATIONS_LIMIT", "200"), 200));
+            put("notifications.cache_ttl", Integer.parseOr(Env.get("NOTIFICATIONS_CACHE_TTL", "0"), 0));
             // auth
             put("auth.model", Env.get("AUTH_MODEL", ""));
             put("auth.home", Env.get("AUTH_HOME", "/home"));

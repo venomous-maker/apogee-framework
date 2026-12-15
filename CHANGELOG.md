@@ -6,6 +6,15 @@ compiler versions it builds with.
 
 ## Unreleased
 
+- Notifications come from apogee-notifications (imported with the framework),
+  wired by a new `NotificationServiceProvider`: the sender has the mail manager
+  (a `MailMessage` can pick its mailer), the queue, events and the log, and is
+  `Notifications`' sender, so `user.notify(x)` works anywhere.
+- `notifications.store` (`NOTIFICATIONS_STORE`): `memory` (the default), `cache`
+  (the app's cache store) or `database` (the `notifications` table:
+  `CreateNotificationsTable`). `notifications.limit` (200) caps each user's in
+  memory and cache; `notifications.cache_ttl` expires cached ones.
+
 ## 0.5.0 (2026-12-11)
 
 ### Requirements
