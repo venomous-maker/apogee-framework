@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.6.0 (2026-12-15)
+
 ### Breaking changes
 
 - Notifications live in apogee-notifications, which the framework imports, so
