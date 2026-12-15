@@ -442,6 +442,10 @@ namespace apogee {
             r.aliasMiddleware("can", fn(a: Array<string>) -> Middleware { return new Authorize(auth, a); });
             let limits = new apogee.RateLimiter();
             c.instance::<apogee.RateLimiter>(limits);
+            ThrottleRequests.userKey = fn(req: Request) -> string {
+                let u = req.user;
+                return u is Authenticatable ? str(req.get("auth.guard")) + ":" + (u as Authenticatable).authId() : "";
+            };
             r.aliasMiddleware("throttle", fn(a: Array<string>) -> Middleware { return new ThrottleRequests(limits, a); });
             r.middlewareGroup("web", ["session", "csrf"]);
             r.middlewareGroup("api", ["throttle:60,1"]);
