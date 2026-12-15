@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.7.2 (2026-12-15)
+
 - apogee-routing 0.3.4: `throttle:` counts each route on its own (unnamed routes
   of the API group shared one allowance), and signed-in users apart from others
   behind the same IP.
