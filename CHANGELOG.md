@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.7.3 (2026-12-16)
+
 - On SQLite, a package's background thread (Telescope's writer) writes through a
   connection of its own. It shared the main thread's, and the two at once could
   crash the program, hang it or damage the database: `migrate` on a new database
