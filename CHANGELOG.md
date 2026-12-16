@@ -6,6 +6,11 @@ compiler versions it builds with.
 
 ## Unreleased
 
+- On SQLite, a package's background thread (Telescope's writer) writes through a
+  connection of its own. It shared the main thread's, and the two at once could
+  crash the program, hang it or damage the database: `migrate` on a new database
+  with `APP_ENV=local` failed about half the time.
+
 ## 0.7.2 (2026-12-15)
 
 - apogee-routing 0.3.4: `throttle:` counts each route on its own (unnamed routes
