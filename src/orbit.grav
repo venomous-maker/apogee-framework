@@ -152,11 +152,15 @@ namespace apogee {
 
     // A pool that hands out Orbit's connection for this thread (DB.connection()):
     // what is written through it joins whatever transaction the thread has open.
+    // A thread that has none yet (a package's background writer) is given its own
+    // first: the shared connection belongs to the main thread, and two threads in
+    // one SQLite connection corrupt its memory.
     class OrbitConnectionPool extends Pool {
         constructor() {
             super(1, fn() -> Connection { return DB.connection(); });
         }
         fn acquire() -> Connection {
+            ThreadConnections.ensure();
             return DB.connection();
         }
         fn release(c: Connection) {}
