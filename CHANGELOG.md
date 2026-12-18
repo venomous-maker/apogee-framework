@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.8.0 (2026-12-18)
+
 ### Security
 
 - Uses the releases that fix the issues reported by @Steiner-254: apogee-http 0.5.0,
