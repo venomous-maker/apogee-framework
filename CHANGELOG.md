@@ -6,6 +6,20 @@ compiler versions it builds with.
 
 ## Unreleased
 
+### Security
+
+- Uses the releases that fix the issues reported by @Steiner-254: apogee-http 0.5.0,
+  apogee-validation 0.4.0, apogee-view 0.3.0, apogee-mail 0.5.0, apogee-notifications
+  0.2.0, grav-db 0.4.1 and grav-orbit 0.4.0. **Breaking** for an app that relies on what
+  they change: the `image` rule takes no SVG (`image:allow_svg` does), file rules judge the
+  bytes, a notification's `line()` is plain text (use `markdown()` for markup), and `insert`
+  returns 0 when no row was added.
+
+### Database
+
+- A thread whose database connection is gone, and cannot reconnect by itself, gets a new
+  one at its next request instead of failing until the app restarts.
+
 ## 0.7.3 (2026-12-16)
 
 - On SQLite, a package's background thread (Telescope's writer) writes through a

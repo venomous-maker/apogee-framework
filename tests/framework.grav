@@ -387,3 +387,29 @@ test "tracing from the OpenTelemetry variables; the server's timeout, codings an
     tr.setExporter(null)
     tr.service = "unknown_service"
 }
+
+test "a thread whose connection is gone is given a new one, but never inside a transaction" {
+    let before = ThreadConnections.open
+    let opened = new AtomicInt(0)
+    ThreadConnections.open = fn() -> Connection { opened.increment(); return Sqlite.open(":memory:") }
+    let seen = new Array<string>()
+    let t = Thread.spawn("conn", fn() {
+        ThreadConnections.ensure()
+        let first = DB.connection()
+        ThreadConnections.ensure()
+        seen.push("${DB.connection() == first} ${opened.get()}")
+        first.close()                                               // (as one is that the server dropped and that cannot reconnect)
+        ThreadConnections.ensure()
+        seen.push("${DB.connection() == first} ${opened.get()} ${DB.connection().queryValue("SELECT 1")}")
+        let second = DB.connection()
+        second.begin()
+        ThreadConnections.ensure()
+        seen.push("${DB.connection() == second}")
+        second.rollback()
+        second.close()
+        DB.leaveThread()
+    })
+    t.join()
+    ThreadConnections.open = before
+    assertEq(Str.join(seen, "; "), "true 1; false 2 1; true")
+}

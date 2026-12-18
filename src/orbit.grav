@@ -101,7 +101,7 @@ namespace apogee {
     // One database connection per thread: a grav-db connection is for one
     // thread at a time, and the HTTP server and queue workers run many. Each
     // thread gets its own on first use and keeps it (server threads are pooled:
-    // a connection per thread, not per request).
+    // a connection per thread, not per request), or until the server drops it.
     class ThreadConnections {
         static bound: HashSet<long> = new HashSet<long>()
         static lock: Mutex = new Mutex()
@@ -114,7 +114,10 @@ namespace apogee {
             let has = ThreadConnections.bound.contains(id);
             if (!has) { ThreadConnections.bound.add(id); }
             ThreadConnections.lock.unlock();
-            if (!has) { DB.useOnThisThread(f()); }
+            if (!has) { DB.useOnThisThread(f()); return; }
+            // (one that cannot reconnect by itself, as SQL changed its session, is replaced)
+            let c = DB.connection();
+            if (!c.inTransaction() && !c.usable()) { DB.useOnThisThread(f()); }
         }
         static fn reset() {
             ThreadConnections.lock.lock()
