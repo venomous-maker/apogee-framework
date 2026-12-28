@@ -2,14 +2,14 @@
 // configuration (.env and config/*.json), its service providers, and the
 // kernels that run it: HTTP, console and schedule.
 //
-//   fn main() {
+//   fn main(args: Array<string>) -> int {
 //       let app = Application.configure(".")
-//           .withProviders([new AppServiceProvider() as ServiceProvider])
+//           .withProviders(new AppServiceProvider())
 //           .withRouting(fn(r: Router) { webRoutes(r) }, fn(r: Router) { apiRoutes(r) })
 //           .withSchedule(fn(s: Schedule) { s.command("reports:send").dailyAt("07:00") })
-//           .withMigrations([new CreateUsers() as Migration, new CreatePosts()])
+//           .withMigrations(new CreateUsers(), new CreatePosts())
 //           .create()
-//       Process.exit(app.run(Process.args()))       // `./app serve`, `./app migrate`, `./app queue:work` …
+//       return app.run(args)                        // `./app serve`, `./app migrate`, `./app queue:work` …
 //   }
 //
 // Providers register bindings first (all of them), then boot (each boot()'s
@@ -152,6 +152,8 @@ namespace apogee {
         fn runningUnitTests() -> bool {
             return self.environment == "testing";
         }
+        // app.environmentIs("local", "staging"), or an array of names.
+        fn environmentIs(...envs: string) -> bool { for (e in envs) { if (e == self.environment) { return true; } } return false; }
         fn environmentIs(envs: Array<string>) -> bool {
             return envs.contains(self.environment);
         }
@@ -258,7 +260,7 @@ namespace apogee {
         fn handle(req: Request) -> Response {
             return self.http().handleRequest(req);
         }
-        // Runs a command line (Process.args()): `serve`, `migrate`, `queue:work`, …; the exit code.
+        // Runs a command line (main's arguments): `serve`, `migrate`, `queue:work`, …; the exit code.
         fn run(args: Array<string>) -> int {
             self.consoleRunning = true;
             let code = self.console().run(args);
@@ -266,6 +268,11 @@ namespace apogee {
             return code;
         }
         // Runs a command line, keeping its output (tests); the exit code.
+        fn call(commandLine: string, ...answers: string) -> int {
+            let list = new Array<string>();
+            for (a in answers) { list.push(a); }
+            return self.call(commandLine, list);
+        }
         fn call(commandLine: string, answers: Array<string> = new Array<string>()) -> int {
             self.consoleRunning = true
             return self.console().call(commandLine, answers)
@@ -284,6 +291,7 @@ namespace apogee {
             self.extra = new Array<ServiceProvider>()
         }
         // Your providers (after the framework's own).
+        fn withProviders(...list: ServiceProvider) -> ApplicationBuilder { for (p in list) { self.extra.push(p); } return self; }
         fn withProviders(list: Array<ServiceProvider>) -> ApplicationBuilder {
             self.extra.addAll(list)
             return self
@@ -310,11 +318,13 @@ namespace apogee {
             return self
         }
         // The migrations `migrate` runs, in order.
+        fn withMigrations(...list: Migration) -> ApplicationBuilder { for (m in list) { self.app.migrations.push(m); } return self; }
         fn withMigrations(list: Array<Migration>) -> ApplicationBuilder {
             self.app.migrations.addAll(list)
             return self
         }
         // Seeders `db:seed` knows (by class name; DatabaseSeeder is the default).
+        fn withSeeders(...list: Seeder) -> ApplicationBuilder { for (s in list) { self.app.seeders.put(ClassInfo.of(s).simpleName(), s); } return self; }
         fn withSeeders(list: Array<Seeder>) -> ApplicationBuilder {
             for (s in list) { self.app.seeders.put(ClassInfo.of(s).simpleName(), s); }
             return self;
@@ -347,6 +357,11 @@ namespace apogee {
         fn aliasWith(name: string, make: fn(Array<string>) -> Middleware) -> MiddlewareSetup {
             self.router.aliasMiddleware(name, make)
             return self
+        }
+        fn group(name: string, ...names: string) -> MiddlewareSetup {
+            let list = new Array<string>();
+            for (n in names) { list.push(n); }
+            return self.group(name, list);
         }
         fn group(name: string, names: Array<string>) -> MiddlewareSetup {
             self.router.middlewareGroup(name, names)
