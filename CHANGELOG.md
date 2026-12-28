@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.9.0 (2026-12-29)
+
 Needs grav 1.24.0 or later.
 
 - An app's `main` can be `fn main(args: Array<string>) -> int { return app.run(args) }`.
