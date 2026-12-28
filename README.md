@@ -33,17 +33,17 @@ import "std"
 import "apogee-framework"
 use apogee.*
 
-fn main() {
+fn main(args: Array<string>) -> int {
     let app = Application.configure(".")
-        .withProviders([new AppServiceProvider() as ServiceProvider])
+        .withProviders(new AppServiceProvider())
         .withRouting(fn(r: Router) { webRoutes(r) }, fn(r: Router) { apiRoutes(r) })
         .withMiddleware(fn(m: MiddlewareSetup) { m.alias("tenant", new IdentifyTenant()) })
         .withExceptions(fn(k: HttpKernel) { k.renderUsing("PaymentError", fn(e: Exception, req: Request) -> Response { return Response.json({"error": "payment"}, 402) }) })
         .withSchedule(fn(s: Schedule) { s.command("reports:send").dailyAt("07:00").onOneServer() })
-        .withMigrations([new CreateUsers() as Migration, new CreatePosts()])
-        .withSeeders([new DatabaseSeeder() as Seeder])
+        .withMigrations(new CreateUsers(), new CreatePosts())
+        .withSeeders(new DatabaseSeeder())
         .create()
-    Process.exit(app.run(Process.args()))     // ./app serve | migrate | queue:work | schedule:run | make:model Post -m …
+    return app.run(args)                      // ./app serve | migrate | queue:work | schedule:run | make:model Post -m …
 }
 ```
 
@@ -51,7 +51,7 @@ fn main() {
 
 - **Paths:** `basePath`, `path(sub)`, `configPath`, `storagePath`,
   `resourcePath`, `databasePath`, `publicPath`.
-- **Environment:** `isLocal()`, `isProduction()`, `environmentIs([...])`,
+- **Environment:** `isLocal()`, `isProduction()`, `environmentIs("local", "staging")`,
   `runningInConsole()`, `isDownForMaintenance()`.
 - **Services:** `make::<T>()` resolves a service. `http()`, `router()`,
   `console()` and `schedule()` give the kernels.
