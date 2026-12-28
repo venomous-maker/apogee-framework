@@ -6,6 +6,15 @@ compiler versions it builds with.
 
 ## Unreleased
 
+Needs grav 1.24.0 or later.
+
+- An app's `main` can be `fn main(args: Array<string>) -> int { return app.run(args) }`.
+  `Process.exit(app.run(Process.args()))` still works.
+- Written-out lists, with no cast on the first item: `withProviders(new AppServiceProvider())`,
+  `withMigrations(new CreateUsers(), new CreatePosts())`, `withSeeders(...)`,
+  `group("api", "throttle:60,1", "auth:api")`, `environmentIs("local", "staging")` and
+  `app.call(command, ...answers)`. The array forms stay.
+
 ## 0.8.0 (2026-12-18)
 
 ### Security

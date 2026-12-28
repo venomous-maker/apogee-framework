@@ -113,7 +113,7 @@ fn makeApp(extraEnv: string = "") -> Application {
     new File(dir + "/config/app.json").write("{\"timezone\": \"Africa/Nairobi\", \"features\": {\"signup\": true}}")
     Passwords.iterations = 1000
     return Application.configure(dir)
-        .withProviders([new GreeterProvider() as ServiceProvider, new AppProvider()])
+        .withProviders(new GreeterProvider(), new AppProvider())
         .withRouting(fn(r: Router) {
         r.get("/", fn(req: Request) -> Response { return Response.text("home") }).name("home")
     }, fn(r: Router) {
@@ -127,7 +127,7 @@ fn makeApp(extraEnv: string = "") -> Application {
     })
         .withSchedule(fn(s: Schedule) { s.command("inspire").hourly() })
         .withMigrations([new CreateMembers() as Migration])
-        .withSeeders([new DatabaseSeeder() as Seeder])
+        .withSeeders(new DatabaseSeeder())
         .create()
 }
 fn api(app: Application, method: string, path: string, body: string = "", token: string = "") -> Response {
@@ -189,6 +189,7 @@ test "maintenance mode: down with a secret and allowed IPs, up; /up works while 
 
 test "commands: about, route:list, config:show, schedule:list, key:generate, make:*, queue:*" {
     let app = makeApp()
+    assertEq("${app.environmentIs("local", "testing")} ${app.environmentIs("local")} ${app.environmentIs(["testing"])}", "true false true")
     app.call("about")
     let about = app.output()
     assertEq(Str.contains(about, "Testapp") && Str.contains(about, "Queue") && Str.contains(about, "memory"), true)
