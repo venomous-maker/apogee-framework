@@ -8,13 +8,13 @@ apogee-routing = { source = "github.com/venomous-maker/apogee-routing", version 
 apogee-validation = { source = "github.com/venomous-maker/apogee-validation", version = "v0.5.0", commit = "8ee7d672bd6b4a49442ebbd51cf0690e611badd9" }
 apogee-session = { source = "github.com/venomous-maker/apogee-session", version = "v0.3.0", commit = "21e573cff96e03007df0c61c5aa3a7094b6c1624" }
 apogee-view = { source = "github.com/venomous-maker/apogee-view", version = "v0.4.0", commit = "fc7eb3593d79183887b365a4a9bea4d6c4f705da" }
-apogee-auth = { source = "github.com/venomous-maker/apogee-auth", version = "v0.3.0", commit = "7802a3720d574724f479178312e866968ed3efcc" }
+apogee-auth = { source = "github.com/venomous-maker/apogee-auth", version = "v0.3.1", commit = "23efd19f5aca673a8839c508c58f410b1a7a5a54" }
 apogee-queue = { source = "github.com/venomous-maker/apogee-queue", version = "v0.5.0", commit = "e63e09b70de646195f8202d0f100fc1ec072085d" }
 apogee-console = { source = "github.com/venomous-maker/apogee-console", version = "v0.3.0", commit = "053dd52960c4aebfcf1dad02b1dc6c746d9eef09" }
 apogee-scheduler = { source = "github.com/venomous-maker/apogee-scheduler", version = "v0.3.0", commit = "f745f126c377b505b88b5c8c0d79dc43bafc9470" }
 apogee-mail = { source = "github.com/venomous-maker/apogee-mail", version = "v0.6.0", commit = "1daa93b4fea940d7a2b6f506dd35d6e561925897" }
 apogee-notifications = { source = "github.com/venomous-maker/apogee-notifications", version = "v0.3.0", commit = "1d2c373a86e78d466c508081a1a2f668fbc45006" }
-apogee-package = { source = "github.com/venomous-maker/apogee-package", version = "v0.2.0", commit = "892a46e601985f4377a77e0104bca85d0f5d5453" }
+apogee-package = { source = "github.com/venomous-maker/apogee-package", version = "v0.2.1", commit = "efc98327966eb359f92ff701680e454c36d087c6" }
 apogee-crypt = { source = "github.com/venomous-maker/apogee-crypt", version = "v0.3.0", commit = "9c16760fa0bff81d490475bbc8e8809ebeb185d5" }
 apogee-storage = { source = "github.com/venomous-maker/apogee-storage", version = "v0.3.0", commit = "291230757e1d351ebb3f03dfc95292989a04ee1d" }
 apogee-lang = { source = "github.com/venomous-maker/apogee-lang", version = "v0.3.0", commit = "c7dbc7d178737bfa729aa156253bb0343b9e7bec" }
