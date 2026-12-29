@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.9.1 (2026-12-29)
+
 ### Security
 
 - Uses apogee-auth 0.3.1 and apogee-fortify 0.3.1: signing in no longer
